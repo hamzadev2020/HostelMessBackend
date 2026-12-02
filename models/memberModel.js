@@ -1,4 +1,4 @@
-import { storage, getFirestore, buildSeedData } from '../config/storage.js';
+import { storage, getFirestore } from '../config/storage.js';
 
 const COLLECTION = 'members';
 
@@ -7,9 +7,10 @@ const MemberModel = {
     const firestore = getFirestore();
     if (firestore) {
       const snapshot = await firestore.collection(COLLECTION).get();
-    if(snapshot.empty){
-      return[];
-    }  
+      if (snapshot.empty) {
+        return [];
+      }
+      return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     }
     return storage.load().members || [];
   },
