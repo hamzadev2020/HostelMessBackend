@@ -19,11 +19,21 @@ const MANUAL_SERVICE_ACCOUNT = {
 };
 
 let connected = false;
+let firestoreConfigured = false;
+
+function getConfiguredFirestore() {
+  const db = getAdminFirestore();
+  if (!firestoreConfigured) {
+    db.settings({ preferRest: true, ignoreUndefinedProperties: true });
+    firestoreConfigured = true;
+  }
+  return db;
+}
 
 function initFirebase() {
   if (getApps().length > 0) {
     connected = true;
-    return { db: getAdminFirestore(), isFirebaseConnected: true };
+    return { db: getConfiguredFirestore(), isFirebaseConnected: true };
   }
 
   try {
@@ -39,7 +49,7 @@ function initFirebase() {
       });
       console.log('✅ [Firebase Cloud] Connected via Environment Variables.');
       connected = true;
-      return { db: getAdminFirestore(), isFirebaseConnected: true };
+      return { db: getConfiguredFirestore(), isFirebaseConnected: true };
     }
 
     // 2. Local serviceAccountKey.json file
@@ -55,7 +65,7 @@ function initFirebase() {
       });
       console.log('✅ [Firebase Cloud] Connected via serviceAccountKey.json.');
       connected = true;
-      return { db: getAdminFirestore(), isFirebaseConnected: true };
+      return { db: getConfiguredFirestore(), isFirebaseConnected: true };
     }
 
     // 3. Manual Object inside this file
@@ -69,7 +79,7 @@ function initFirebase() {
       });
       console.log('✅ [Firebase Cloud] Connected via MANUAL_SERVICE_ACCOUNT.');
       connected = true;
-      return { db: getAdminFirestore(), isFirebaseConnected: true };
+      return { db: getConfiguredFirestore(), isFirebaseConnected: true };
     }
 
     // 4. Safe Local JSON DB Fallback
@@ -85,7 +95,7 @@ function initFirebase() {
 const firebaseInstance = initFirebase();
 
 export function getFirestore() {
-  return firebaseInstance.isFirebaseConnected ? getAdminFirestore() : null;
+  return firebaseInstance.isFirebaseConnected ? getConfiguredFirestore() : null;
 }
 
 export function isFirebaseConnected() {

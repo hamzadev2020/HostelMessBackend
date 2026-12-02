@@ -8,8 +8,8 @@ export const login = (req, res) => {
     return res.status(400).json({ success: false, message: 'Email and password are required' });
   }
 
-  const adminEmail = (process.env.ADMIN_EMAIL || 'hamza@gmail.com').trim().toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || 'hamza@123456';
+  const adminEmail = (process.env.ADMIN_EMAIL || 'abdulrehman@gmail.com').trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || 'abdulrehman@123';
 
   if (email.trim().toLowerCase() !== adminEmail || password !== adminPassword) {
     return res.status(401).json({ success: false, message: 'Invalid email or password' });
