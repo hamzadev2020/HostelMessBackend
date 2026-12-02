@@ -20,6 +20,7 @@ const MANUAL_SERVICE_ACCOUNT = {
 
 let connected = false;
 let firestoreConfigured = false;
+let initErrorReason = null;
 
 function getConfiguredFirestore() {
   const db = getAdminFirestore();
@@ -39,11 +40,14 @@ function initFirebase() {
   try {
     // 1. Environment Variables (.env or Vercel)
     if (process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_PRIVATE_KEY) {
-      const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n');
+      const privateKey = process.env.FIREBASE_PRIVATE_KEY
+        .trim()
+        .replace(/^["']|["']$/g, '')
+        .replace(/\\n/g, '\n');
       initializeApp({
         credential: cert({
-          projectId: process.env.FIREBASE_PROJECT_ID,
-          clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+          projectId: process.env.FIREBASE_PROJECT_ID.trim(),
+          clientEmail: (process.env.FIREBASE_CLIENT_EMAIL || '').trim(),
           privateKey,
         }),
       });
@@ -83,9 +87,11 @@ function initFirebase() {
     }
 
     // 4. Safe Local JSON DB Fallback
+    initErrorReason = 'FIREBASE_PROJECT_ID or FIREBASE_PRIVATE_KEY env var is missing';
     console.log('ℹ️ [Firebase Notice] Credentials not provided; running with Local JSON DB (server/data/mess_db.json).');
     return { db: null, isFirebaseConnected: false };
   } catch (err) {
+    initErrorReason = err.message;
     console.error('❌ [Firebase Error] Initialization failed:', err.message);
     console.log('⚡ Falling back to Local JSON DB so server stays active.');
     return { db: null, isFirebaseConnected: false };
@@ -100,4 +106,8 @@ export function getFirestore() {
 
 export function isFirebaseConnected() {
   return firebaseInstance.isFirebaseConnected;
+}
+
+export function getFirebaseError() {
+  return initErrorReason;
 }

@@ -1,11 +1,12 @@
 import { storage } from '../config/storage.js';
-import { isFirebaseConnected } from '../config/firebase.js';
+import { isFirebaseConnected, getFirebaseError } from '../config/firebase.js';
 
 export const getHealth = (req, res) => {
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     firebaseConnected: isFirebaseConnected(),
+    firebaseError: isFirebaseConnected() ? null : getFirebaseError(),
     environment: process.env.NODE_ENV || 'development',
   });
 };
