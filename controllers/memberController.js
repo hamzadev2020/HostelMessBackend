@@ -87,15 +87,15 @@ export const createMember = async (req, res) => {
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, message: 'Member name is required' });
     }
-    if (!roomNumber || !String(roomNumber).trim()) {
-      return res.status(400).json({ success: false, message: 'Room number is required' });
-    }
+    // if (!roomNumber || !String(roomNumber).trim()) {
+    //   return res.status(400).json({ success: false, message: 'Room number is required' });
+    // }
 
     const newMember = {
       id: `mem_${Date.now()}`,
       name: name.trim(),
       phone: phone ? String(phone).trim() : '',
-      roomNumber: String(roomNumber).trim(),
+      roomNumber: roomNumber ? String(roomNumber).trim() : '-',
       dailyRate: Number(dailyRate) > 0 ? Number(dailyRate) : 200,
       joiningDate: joiningDate || getTodayString(),
       status: status || 'active',
